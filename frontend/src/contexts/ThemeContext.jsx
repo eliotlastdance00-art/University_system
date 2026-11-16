@@ -69,7 +69,7 @@ export function ThemeProvider({ children }) {
   const value = useMemo(
     () => ({
       theme,             // ulanyjynyň saýlawy: 'light' | 'dark' | 'system'
-      resolvedTheme,     // hakyky ulanylýan: 'light' | 'dark'
+      resolvedTheme: resolved, // hakyky ulanylýan: 'light' | 'dark'
       isDark: resolved === 'dark',
       setTheme,
       cycleTheme,

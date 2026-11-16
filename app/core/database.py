@@ -2,7 +2,7 @@ import aiomysql
 
 from app.core.config import settings
 
-pool: aiomysql.Pool | None
+pool: aiomysql.Pool | None = None
 
 
 async def pool_create():
@@ -16,6 +16,9 @@ async def pool_create():
         autocommit=False,
         minsize=1,
         maxsize=10,
+        pool_recycle=1800,
+        connect_timeout=10,
+        time_zone='+00:00'
     )
 
 

@@ -6,7 +6,10 @@ from fastapi import APIRouter, Depends, status
 from app.academic.grades.schemas import GradeCreate, GradeResponse, GradeUpdate
 from app.academic.grades.service import GradeService
 from app.core.database import get_db
-from app.core.dependencies import admin_or_teacher, get_current_user
+from app.core.dependencies import (
+    admin_or_teacher,
+    get_current_user,
+)
 
 router = APIRouter()
 
