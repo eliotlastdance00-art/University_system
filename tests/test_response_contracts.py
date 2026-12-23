@@ -80,6 +80,9 @@ LESSON_ROW = {
     ],
 )
 def test_repository_row_matches_response_model(model, row):
+    # Same field names both ways: a field dropped from the model (Pydantic
+    # would silently ignore the extra key) or missing from the row fails.
+    assert set(model.model_fields) == set(row)
     model.model_validate(row)
 
 
