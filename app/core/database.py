@@ -18,7 +18,9 @@ async def pool_create():
         maxsize=10,
         pool_recycle=1800,
         connect_timeout=10,
-        time_zone='+00:00'
+        # aiomysql.connect() has no time_zone argument (TypeError at startup);
+        # set it per session instead.
+        init_command="SET time_zone = '+00:00'",
     )
 
 
