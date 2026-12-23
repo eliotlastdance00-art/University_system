@@ -10,7 +10,8 @@ Hierarchy:
   │                    →  QrNotEnrolledError
   ├── ConflictError    →  QrSessionAlreadyActiveError
   │                    →  QrAlreadyScannedError
-  └── ValidationError  →  QrSessionClosedError
+  └── ValidationError  →  StudentsNotInLessonError
+                       →  QrSessionClosedError
                        →  QrTokenExpiredError
                        →  QrTokenInvalidError
 """
@@ -117,3 +118,14 @@ class QrNotEnrolledError(ForbiddenError):
 
     def __init__(self, message: str = "You are not enrolled in this lesson's section"):
         super().__init__(message)
+
+
+class StudentsNotInLessonError(ValidationError):
+    """Raised when attendance is sent for users who are not students of the
+    lesson's section."""
+
+    error_code = "STUDENTS_NOT_IN_LESSON"
+
+    def __init__(self, student_ids: list[int]):
+        ids = ", ".join(str(i) for i in student_ids)
+        super().__init__(f"Not students of this lesson's section: {ids}")

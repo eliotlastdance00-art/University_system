@@ -26,12 +26,14 @@ class AttendanceRepository:
                         ON t.id = l.timetable_id
                     JOIN subject_assignments sa
                         ON sa.id = t.assignment_id
-                    JOIN sections sg
-                        ON sg.id = sa.section_id
+                    JOIN user_profiles up
+                        ON up.section_id = sa.section_id
                     JOIN user_roles ur
-                        ON ur.role_id = 3
+                        ON ur.user_id = up.user_id
+                    JOIN roles r
+                        ON r.id = ur.role_id AND r.name = 'student'
                     JOIN users u
-                        ON u.id = ur.user_id
+                        ON u.id = up.user_id
                     LEFT JOIN attendance a
                         ON a.lesson_id = l.id
                         AND a.user_id = u.id
@@ -60,7 +62,6 @@ class AttendanceRepository:
                     (lesson_id, r["user_id"], r["status"])
                     for r in records
                 ])
-                await self.conn.commit()
                 return await self.get_by_lesson(lesson_id)
 
 
@@ -210,7 +211,6 @@ class AttendanceRepository:
                     SET status = %s
                     WHERE id = %s
                 """, (status, id))
-                await self.conn.commit()
                 await cur.execute("""
                     SELECT
                         a.id,
