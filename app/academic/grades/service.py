@@ -1,6 +1,7 @@
+from app.academic.grades.exceptions import GradeNotFoundError, InvalidGradeValueError
 from app.academic.grades.repository import AuditLogRepository, GradeRepository
 from app.academic.grades.schemas import GradeCreate, GradeUpdate
-from app.academic.grades.exceptions import GradeNotFoundError, InvalidGradeValueError
+from app.core.dependencies import get_user_id
 from app.core.logger import logger
 
 
@@ -39,12 +40,10 @@ class GradeService:
                 },
             )
 
-
-
             return new_grade
         except Exception as e:
             logger.error(f"Failed to create grade: {e!s}")
-            raise 
+            raise
 
     async def update_grade(self, grade_id: int, data: GradeUpdate, current_user: dict):
         old_grade = await self.grade_repo.get_by_id(grade_id)
@@ -81,11 +80,10 @@ class GradeService:
                     },
                 )
 
-
                 return new_grade
             except Exception as e:
                 logger.error(f"Failed to update grade: {e!s}")
-                raise 
+                raise
         return old_grade
 
     async def delete_grade(self, grade_id: int, current_user: dict):
@@ -116,7 +114,7 @@ class GradeService:
             )
         except Exception as e:
             logger.error(f"Failed to delete grade: {e!s}")
-            raise 
+            raise
 
     async def get_grade(self, grade_id: int):
         grade = await self.grade_repo.get_by_id(grade_id)

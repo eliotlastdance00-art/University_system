@@ -1,11 +1,10 @@
-from app.academic.programs.repository import ProgramRepository
-
-from .repository import ProgramRepository
 from app.academic.cohorts.repository import CohortRepository
-from .schemas import ProgramCreate, ProgramUpdate
-from .exceptions import ProgramAlreadyExistsError, ProgramNotFoundError
+from app.academic.programs.repository import ProgramRepository
 from app.department.exceptions import DepartmentNotFoundError
 from app.department.repository import DepartmentRepository
+
+from .exceptions import ProgramAlreadyExistsError, ProgramNotFoundError
+from .schemas import ProgramCreate, ProgramUpdate
 
 
 class ProgramService:

@@ -122,6 +122,6 @@ class AuthRepository:
     async def find_id(self, department: str):
         async with self.conn.cursor(DictCursor) as cur:
             await cur.execute(
-                "SELECT id,faculty_id FROM departments WHERE name=%s", (department)
+                "SELECT id,faculty_id FROM departments WHERE name=%s", (department,)
             )
             return await cur.fetchall()
