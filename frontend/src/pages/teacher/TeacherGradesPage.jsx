@@ -144,7 +144,7 @@ const GradesSheet = ({ assignment, onBack }) => {
   const studs = Array.isArray(students) ? students : [];
   const filtered = studs.filter(s => {
     if (!search) return true;
-    const name = `${s.first_name || ''} ${s.last_name || ''} ${s.student_id || s.id || ''}`.toLowerCase();
+    const name = `${s.full_name || ''} ${s.id || ''}`.toLowerCase();
     return name.includes(search.toLowerCase());
   });
 
@@ -249,7 +249,7 @@ const GradesSheet = ({ assignment, onBack }) => {
           {filtered.map((student, idx) => {
             const sid   = student.student_id || student.id;
             const entry = gradeMap[sid] || { value: '', gradeId: null, saving: false, msg: null };
-            const name  = `${student.first_name || ''} ${student.last_name || ''}`.trim() || `Student #${sid}`;
+            const name  = student.full_name || `Student #${sid}`;
 
             return (
               <div key={sid} style={{

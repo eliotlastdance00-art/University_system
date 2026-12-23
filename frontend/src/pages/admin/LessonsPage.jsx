@@ -37,7 +37,7 @@ const LessonsPage = () => {
         columns={[
           { key: 'date', label: 'Date' },
           { key: 'subject_name', label: 'Subject' },
-          { key: 'group_name', label: 'Group' },
+          { key: 'section_number', label: 'Group' },
           { key: 'teacher_name', label: 'Teacher' },
           {
             key: 'status',
@@ -56,7 +56,7 @@ const LessonsPage = () => {
           },
           { key: 'note', label: 'Note', render: (item) => item.note || '—' },
         ]}
-        searchKeys={['subject_name', 'group_name', 'teacher_name']}
+        searchKeys={['subject_name', 'section_number', 'teacher_name']}
         getItemLabel={(item) => `${item.subject_name} — ${item.date}`}
       />
     </div>

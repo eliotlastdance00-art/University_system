@@ -137,7 +137,7 @@ const AttendanceSheet = ({ lesson, onBack }) => {
   const studs = Array.isArray(students) ? students : [];
   const filtered = studs.filter(s => {
     if (!search) return true;
-    const name = `${s.first_name || ''} ${s.last_name || ''} ${s.student_id || s.id || ''}`.toLowerCase();
+    const name = `${s.student_name || ''} ${s.student_id || ''}`.toLowerCase();
     return name.includes(search.toLowerCase());
   });
 
@@ -275,7 +275,7 @@ const AttendanceSheet = ({ lesson, onBack }) => {
                 {filtered.map((student, idx) => {
                   const sid    = student.student_id || student.id;
                   const status = attendanceMap[sid] || 'present';
-                  const name   = `${student.first_name || ''} ${student.last_name || ''}`.trim() || `Student #${sid}`;
+                  const name   = student.student_name || `Student #${sid}`;
                   return (
                     <div key={sid} style={{
                       display: 'flex', alignItems: 'center', justifyContent: 'space-between',

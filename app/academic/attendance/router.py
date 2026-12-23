@@ -8,6 +8,7 @@ from app.academic.attendance.schemas import (
     AttendanceResponse,
     AttendanceStatsResponse,
     AttendanceUpdate,
+    LessonStudentResponse,
 )
 from app.academic.attendance.service import AttendanceService
 from app.core.database import get_db
@@ -34,7 +35,7 @@ DbConnection = Annotated[Connection, Depends(get_db)]
 
 @router.get(
     "/lesson/{lesson_id}/students",
-    response_model=list[AttendanceResponse],
+    response_model=list[LessonStudentResponse],
     summary="Lesson students",
     description="Returns the list of students for a given lesson"
     ". This endpoint is used at the start of a lesson to get the list of students who are supposed to attend.",

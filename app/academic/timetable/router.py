@@ -107,7 +107,7 @@ async def get_group_day_timetable(
 
 @router.get(
     "/teacher/my",
-    response_model=list[TimetableResponse],
+    response_model=list[TimetableDetailResponse],
     summary="Get teacher timetable",
     description="Teacher for timetable",
 )
@@ -121,7 +121,7 @@ async def get_teacher_timetable(
 
 @router.get(
     "/teacher/my/day/{day}",
-    response_model=list[TimetableResponse],
+    response_model=list[TimetableDetailResponse],
     summary="Get teacher day timetable",
     description="Teacher for timetable",
 )

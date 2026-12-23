@@ -46,6 +46,15 @@ class AttendanceResponse(BaseModel):
         from_attributes = True
 
 
+class LessonStudentResponse(BaseModel):
+    """One student of the lesson's section, with the mark if one exists."""
+
+    student_id: int
+    student_name: str
+    status: AttendanceStatusEnum
+    attendance_id: int | None = None
+
+
 # ─── STATS ──────────────────────────────────────────────────
 
 

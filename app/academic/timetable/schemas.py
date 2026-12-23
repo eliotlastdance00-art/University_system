@@ -122,7 +122,7 @@ class GroupResponse(BaseModel):
     room: str = Field(..., min_length=1, description="Room number or name")
     model_config = ConfigDict(from_attributes=True)
     teacher_name: str
-    section_number: str
+    section_number: int
 
 
 # ─── ROOMS ──────────────────────────────────────

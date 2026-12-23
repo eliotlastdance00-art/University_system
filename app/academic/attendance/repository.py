@@ -75,7 +75,7 @@ class AttendanceRepository:
                     SELECT
                         a.id,
                         a.lesson_id,
-                        a.user_id ,
+                        a.user_id AS student_id,
                         u.full_name AS student_name,
                         a.status
                     FROM attendance a
@@ -119,7 +119,7 @@ class AttendanceRepository:
                     SELECT
                     a.id,
                     a.lesson_id,
-                    a.user_id,
+                    a.user_id AS student_id,
                     u.full_name AS student_name,
                     a.status,
                     l.date,
@@ -215,7 +215,7 @@ class AttendanceRepository:
                     SELECT
                         a.id,
                         a.lesson_id,
-                        a.user_id,
+                        a.user_id AS student_id,
                         u.full_name AS student_name,
                         a.status
                     FROM attendance a

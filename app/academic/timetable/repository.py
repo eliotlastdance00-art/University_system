@@ -167,6 +167,10 @@ class TimetableRepository(BaseRepository):
                 """
                     SELECT
                         t.id,
+                        t.assignment_id,
+                        sa.user_id    AS teacher_id,
+                        sa.subject_id,
+                        sa.section_id,
                         t.day,
                         TIME_FORMAT(t.start_time, '%%H:%%i:%%s') as start_time,
                         TIME_FORMAT(t.end_time, '%%H:%%i:%%s') as end_time,
@@ -200,6 +204,10 @@ class TimetableRepository(BaseRepository):
                 """
                     SELECT
                         t.id,
+                        t.assignment_id,
+                        sa.user_id    AS teacher_id,
+                        sa.subject_id,
+                        sa.section_id,
                         t.day,
                         TIME_FORMAT(t.start_time, '%%H:%%i:%%s') as start_time,
                         TIME_FORMAT(t.end_time, '%%H:%%i:%%s') as end_time,
