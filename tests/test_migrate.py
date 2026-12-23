@@ -77,3 +77,27 @@ def test_repo_migrations_are_valid():
     found = discover(DEFAULT_DIR)
 
     assert [m.version for m in found][:2] == ["001", "002"]
+
+
+def test_pending_refuses_missing_applied_file(tmp_path):
+    write(tmp_path, "002_b.sql")
+
+    with pytest.raises(MigrationError, match="missing from the directory: 001"):
+        pending(discover(tmp_path), {"001": "x"})
+
+
+def test_pending_refuses_out_of_order_file(tmp_path):
+    write(tmp_path, "001_a.sql")
+    write(tmp_path, "002_b.sql")
+    write(tmp_path, "003_c.sql")
+    found = discover(tmp_path)
+    applied = {m.version: m.checksum for m in found if m.version != "002"}
+
+    with pytest.raises(MigrationError, match="older than the latest applied version 003"):
+        pending(found, applied)
+
+
+def test_pending_not_strict_only_lists(tmp_path):
+    write(tmp_path, "002_b.sql")
+
+    assert [m.version for m in pending(discover(tmp_path), {"001": "x"}, strict=False)] == ["002"]

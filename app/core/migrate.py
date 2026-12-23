@@ -86,24 +86,52 @@ def discover(directory: Path) -> list[Migration]:
     return [migrations[v] for v in sorted(migrations)]
 
 
-def pending(migrations: list[Migration], applied: dict[str, str]) -> list[Migration]:
+def pending(
+    migrations: list[Migration], applied: dict[str, str], *, strict: bool = True
+) -> list[Migration]:
     """Return the migrations still to run.
 
     ``applied`` maps version -> checksum as stored in ``schema_migrations``.
-    Raises if an applied file was edited afterwards.
+    With ``strict`` (used by ``up`` and ``baseline``) it raises when the
+    history on disk no longer matches the database:
+    - an applied file was edited afterwards,
+    - an applied file is missing from the directory,
+    - a pending file has a lower version than an applied one (out of order).
     """
+    todo = [m for m in migrations if m.version not in applied]
+    if not strict:
+        return todo
+
+    on_disk = {m.version for m in migrations}
+    problems = []
+
     changed = [
         m.path.name
         for m in migrations
         if m.version in applied and applied[m.version] != m.checksum
     ]
     if changed:
-        raise MigrationError(
-            "Applied migrations were edited after they ran: "
-            + ", ".join(changed)
-            + ". Restore them and put the change in a new migration."
+        problems.append(
+            "edited after they ran: " + ", ".join(changed)
+            + " (restore them and put the change in a new migration)"
         )
-    return [m for m in migrations if m.version not in applied]
+
+    missing = sorted(set(applied) - on_disk)
+    if missing:
+        problems.append("applied but missing from the directory: " + ", ".join(missing))
+
+    if applied:
+        latest = max(applied)
+        late = [m.path.name for m in todo if m.version < latest]
+        if late:
+            problems.append(
+                f"older than the latest applied version {latest}: " + ", ".join(late)
+                + " (give them a version above it)"
+            )
+
+    if problems:
+        raise MigrationError("Migration history mismatch: " + "; ".join(problems))
+    return todo
 
 
 def up_to(migrations: list[Migration], version: str) -> list[Migration]:
@@ -169,7 +197,7 @@ async def run(command: str, directory: Path, version: str | None = None) -> int:
                 raise MigrationError("Another migration run holds the lock")
             try:
                 applied = await _applied(cur, create=command != "status")
-                todo = pending(migrations, applied)
+                todo = pending(migrations, applied, strict=command != "status")
 
                 if command == "status":
                     for m in migrations:
