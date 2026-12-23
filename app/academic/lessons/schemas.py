@@ -9,6 +9,7 @@ from pydantic import BaseModel
 class LessonStatusEnum(str, Enum):
     completed = "completed"
     cancelled = "cancelled"
+    postponed = "postponed"
 
 
 # ─── RESPONSE ───────────────────────────────────────────────
@@ -21,7 +22,7 @@ class LessonResponse(BaseModel):
     status: LessonStatusEnum
     note: str | None
     subject_name: str
-    group_name: str
+    section_number: int
     teacher_name: str
 
     class Config:

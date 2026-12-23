@@ -125,7 +125,7 @@ export function AdminAttendancePage() {
   const lessonColumns = [
     { key: 'id', label: '#', width: 64, sortable: true, render: (r) => <span className="text-faint tabular-nums">{r.id}</span> },
     { key: 'subject_name', label: t('nav.subjects'), sortable: true, strong: true, render: (r) => r.subject_name || '—' },
-    { key: 'group_name', label: t('nav.sections'), sortable: true, render: (r) => (r.group_name ? <Badge tone="neutral" soft>{r.group_name}</Badge> : '—') },
+    { key: 'section_number', label: t('nav.sections'), sortable: true, render: (r) => (r.section_number != null ? <Badge tone="neutral" soft>{r.section_number}</Badge> : '—') },
     { key: 'teacher_name', label: t('profile.teacher'), sortable: true, render: (r) => r.teacher_name || '—' },
     { key: 'date', label: t('common.today'), sortable: true, nowrap: true, render: (r) => formatDate(r.date) },
     {
@@ -406,7 +406,7 @@ export function AdminAttendancePage() {
         error={lessonsError}
         onRetry={refetchLessons}
         searchable
-        searchKeys={['subject_name', 'teacher_name', 'group_name']}
+        searchKeys={['subject_name', 'teacher_name', 'section_number']}
         searchPlaceholder="Search lessons…"
         compact
         emptyTitle="No lessons on this date"
