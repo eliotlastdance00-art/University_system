@@ -188,7 +188,7 @@ Each domain subclasses these into specific errors (`UserNotFoundError(NotFoundEr
 
 These are not style nitpicks — they're the things that will actually bite in production or in onboarding a second developer:
 
-1. **No canonical schema file.** Only `001_grades_and_audit.sql` exists, and it assumes `users`, `subjects`, `subject_assignments` already exist. There is no migration that creates `users`, `roles`, `faculties`, `departments`, `sections`, `programs`, `cohorts`, `subject_assignments`, `timetable`, `lessons`, `notification_log`, `device_tokens`, or `refresh_tokens`. Anyone cloning this repo today cannot stand up the database from the repo alone. **→ `database/schema.sql` (provided alongside this doc) fixes this.**
+1. **No canonical schema file.** Only `001_grades_and_audit.sql` exists, and it assumes `users`, `subjects`, `subject_assignments` already exist. There is no migration that creates `users`, `roles`, `faculties`, `departments`, `sections`, `programs`, `cohorts`, `subject_assignments`, `timetable`, `lessons`, `notification_log`, `device_tokens`, or `refresh_tokens`. Anyone cloning this repo today cannot stand up the database from the repo alone. **→ Fixed (2026-12-23): `database/migrations/001_baseline.sql` is an exact dump of the live schema, applied by `python -m app.core.migrate`.**
 2. **No `.env.example`.** `config.py` requires 13+ env vars with no defaults for secrets. A new dev has to reverse-engineer `Settings` to know what to set. **→ `.env.example` provided.**
 3. **No automated tests.** `pytest` and `pytest-cov` are in `requirements.txt` but there is no `tests/` directory anywhere in the repo. The layered architecture (repo/service split) is specifically what makes services easy to unit-test with a mocked repo — that leverage is currently unused.
 4. **Dashboard returns hardcoded mock data** (per `admin_dashboard.md`'s own admission) — `app/dashboard/repository.py` needs real aggregate queries against the tables in §5.
@@ -205,7 +205,7 @@ These are not style nitpicks — they're the things that will actually bite in p
 
 | File | Why |
 |---|---|
-| `database/schema.sql` | The actual missing base schema — without it the migrations folder is misleading (looks complete, isn't) |
+| `database/migrations/001_baseline.sql` | Base schema dumped from the live database; replaces the old hand-written `schema.sql` |
 | `.env.example` | Onboarding — lets a new dev `cp .env.example .env` and know exactly what to fill in |
 | `CONTRIBUTING.md` | Documents the router/service/repository/schemas/exceptions convention explicitly, so it survives you adding new contributors |
 | `CHANGELOG.md` | You already have disciplined conventional-ish commit messages (`feat:`, `refactor:`, `fix:`) — a changelog is nearly free to maintain from that history |

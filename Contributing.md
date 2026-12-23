@@ -27,7 +27,7 @@ app/<domain>/
    await self.audit.log(actor_id, AuditAction.UPDATE, "x", id, before, after)
    ```
 5. **New error types subclass the closest `core/exceptions.py` base**, not `Exception` directly, so the global handler in `main.py` picks them up automatically.
-6. **New tables go in a new `database/migrations/00N_description.sql` file** — never hand-edit `schema.sql` after it's been applied anywhere.
+6. **Every schema change goes in a new `database/migrations/NNN_description.sql` file**, applied with `python -m app.core.migrate up`. Never edit a migration that has already run anywhere: the runner refuses to continue when an applied file's checksum changes.
 7. **Role guards live in `core/dependencies.py`**, not duplicated per-router. If a route needs a new role combination, add it there.
 
 ### Frontend
@@ -38,6 +38,6 @@ app/<domain>/
 ### Before opening a PR
 
 - [ ] `oxlint` passes (frontend changes)
-- [ ] New/changed SQL is reflected in `database/schema.sql` or a new migration
+- [ ] Schema changes are in a new numbered migration (`database/migrations/NNN_*.sql`)
 - [ ] No secrets, `.env`, or credential files in the diff
 - [ ] Mutating endpoints have an audit log entry
