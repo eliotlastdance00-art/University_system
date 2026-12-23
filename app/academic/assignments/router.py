@@ -11,7 +11,12 @@ from app.academic.assignments.schemas import (
 )
 from app.academic.assignments.service import AssignmentService
 from app.core.database import get_db
-from app.core.dependencies import admin_or_student, admin_required, teacher_required
+from app.core.dependencies import (
+    admin_or_student,
+    admin_required,
+    get_user_id,
+    teacher_required,
+)
 
 router = APIRouter()
 
@@ -48,6 +53,54 @@ async def create_assignment(
 async def get_all_assignments(current_user: AdminUser, conn: DbConnection):
     service = AssignmentService(conn)
     return await service.get_all()
+
+
+# ─── TEACHER ────────────────────────────────────────────────
+# These routes must stay above "/{id}": FastAPI matches routes in
+# declaration order, so "/{id}" would otherwise capture "/my" and answer
+# 422 (id is not an int) or 403 (admin only).
+
+
+@router.get(
+    "/my",
+    response_model=list[AssignmentDetailResponse],
+    summary="Get my assignments",
+    description="Get all assignments for the current teacher",
+)
+async def get_my_assignments(current_user: TeacherUser, conn: DbConnection):
+    service = AssignmentService(conn)
+    return await service.get_by_teacher(get_user_id(current_user))
+
+
+@router.get(
+    "/my/semester/{semester}",
+    response_model=list[AssignmentDetailResponse],
+    summary="Get my assignments for a specific semester",
+    description="Get all assignments for the current teacher in a specific semester",
+)
+async def get_my_assignments_by_semester(
+    semester: str,
+    current_user: TeacherUser,
+    conn: DbConnection,
+):
+    service = AssignmentService(conn)
+    return await service.get_by_teacher_semester(
+        user_id=get_user_id(current_user), semester=semester
+    )
+
+
+@router.get(
+    "/my/schedule",
+    response_model=list[TeacherScheduleResponse],
+    summary="Get my schedule",
+    description="Get all classes and time slots for the current teacher",
+)
+async def get_my_schedule(current_user: TeacherUser, conn: DbConnection):
+    service = AssignmentService(conn)
+    return await service.get_teacher_schedule(get_user_id(current_user))
+
+
+# ─── ADMIN: single assignment ──────────────────────────────
 
 
 @router.get(
@@ -121,45 +174,3 @@ async def get_by_group(
 ):
     service = AssignmentService(conn)
     return await service.get_by_group(section_id)
-
-
-# ─── TEACHER ────────────────────────────────────────────────
-
-
-@router.get(
-    "/my",
-    response_model=list[AssignmentDetailResponse],
-    summary="Get my assignments",
-    description="Get all assignments for the current teacher",
-)
-async def get_my_assignments(current_user: TeacherUser, conn: DbConnection):
-    service = AssignmentService(conn)
-    return await service.get_by_teacher(get_user_id(current_user))
-
-
-@router.get(
-    "/my/semester/{semester}",
-    response_model=list[AssignmentDetailResponse],
-    summary="Get my assignments for a specific semester",
-    description="Get all assignments for the current teacher in a specific semester",
-)
-async def get_my_assignments_by_semester(
-    semester: str,
-    current_user: TeacherUser,
-    conn: DbConnection,
-):
-    service = AssignmentService(conn)
-    return await service.get_by_teacher_semester(
-        user_id=get_user_id(current_user), semester=semester
-    )
-
-
-@router.get(
-    "/my/schedule",
-    response_model=list[TeacherScheduleResponse],
-    summary="Get my schedule",
-    description="Get all classes and time slots for the current teacher",
-)
-async def get_my_schedule(current_user: TeacherUser, conn: DbConnection):
-    service = AssignmentService(conn)
-    return await service.get_teacher_schedule(get_user_id(current_user))

@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from app.academic.assignments.repository import AssignmentRepository
 from app.academic.assignments.schemas import AssignmentCreate, AssignmentUpdate
 
@@ -90,12 +92,12 @@ class AssignmentService:
     # ─── GET TEACHER SCHEDULE ────────────────────────────────
 
     async def get_teacher_schedule(self, user_id: int) -> list[dict]:
-        result = await self.repo.get_teacher_schedule(user_id)
-        if not result:
+        rows = await self.repo.get_teacher_schedule(user_id)
+        if not rows:
             raise AssignmentNotFoundError(
                 f"No schedule found for teacher ID={user_id}"
             )
-        return result
+        return group_schedule(rows)
 
     # ─── UPDATE ──────────────────────────────────────────────
 
@@ -134,3 +136,38 @@ class AssignmentService:
                 "Failed to delete the assignment. Please try again later."
             )
         return {"message": f"ID={id} successfully deleted"}
+
+
+def _hhmm(value: timedelta) -> str:
+    """MySQL TIME arrives as timedelta; return it as "HH:MM"."""
+    minutes = int(value.total_seconds()) // 60
+    return f"{minutes // 60:02d}:{minutes % 60:02d}"
+
+
+def group_schedule(rows: list[dict]) -> list[dict]:
+    """Turn one row per (assignment, timetable slot) into one item per
+    assignment with its slots in ``timetable``. Rows come ordered by day and
+    time; an assignment without slots (LEFT JOIN) gets an empty list."""
+    grouped: dict[int, dict] = {}
+    for row in rows:
+        item = grouped.setdefault(
+            row["assignment_id"],
+            {
+                "assignment_id": row["assignment_id"],
+                "subject_name": row["subject_name"],
+                "section_number": row["section_number"],
+                "semester": row["semester"],
+                "timetable": [],
+            },
+        )
+        if row["timetable_id"] is not None:
+            item["timetable"].append(
+                {
+                    "timetable_id": row["timetable_id"],
+                    "day": row["day"],
+                    "start_time": _hhmm(row["start_time"]),
+                    "end_time": _hhmm(row["end_time"]),
+                    "room": row["room"],
+                }
+            )
+    return list(grouped.values())

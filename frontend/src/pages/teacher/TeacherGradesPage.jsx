@@ -180,7 +180,7 @@ const GradesSheet = ({ assignment, onBack }) => {
           <div>
             <h3 style={{ margin: 0, fontSize: 16 }}>{assignment.subject_name}</h3>
             <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>
-              {assignment.group_name} · Semester {assignment.semester} · {studs.length} students
+              {assignment.section_number} · Semester {assignment.semester} · {studs.length} students
             </div>
           </div>
         </div>
@@ -334,7 +334,7 @@ const AssignmentCard = ({ assignment, onSelect }) => (
           {assignment.subject_name}
         </div>
         <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 3 }}>
-          <span className="badge badge-info" style={{ marginRight: 8, fontSize: 11 }}>{assignment.group_name}</span>
+          <span className="badge badge-info" style={{ marginRight: 8, fontSize: 11 }}>{assignment.section_number}</span>
           Semester {assignment.semester}
         </div>
       </div>
@@ -353,7 +353,7 @@ const TeacherGradesPage = () => {
 
   const filtered = list.filter(a => {
     if (!search) return true;
-    const text = `${a.subject_name || ''} ${a.group_name || ''}`.toLowerCase();
+    const text = `${a.subject_name || ''} ${a.section_number || ''}`.toLowerCase();
     return text.includes(search.toLowerCase());
   });
 
@@ -426,7 +426,7 @@ const TeacherGradesPage = () => {
           <div className="page-header">
             <div>
               <h1 className="page-title">Enter Grades</h1>
-              <p className="page-subtitle">{selectedAssignment.subject_name} · {selectedAssignment.group_name}</p>
+              <p className="page-subtitle">{selectedAssignment.subject_name} · {selectedAssignment.section_number}</p>
             </div>
           </div>
           <div className="glass-card">

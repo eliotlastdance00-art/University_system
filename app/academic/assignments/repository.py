@@ -122,7 +122,7 @@ class AssignmentRepository:
     # ─── GET BY TEACHER ───────────────────────────────────────
 
     async def get_by_teacher(self, user_id: int) -> list[dict]:
-        async with self.conn.cursor() as cur:
+        async with self.conn.cursor(DictCursor) as cur:
             await cur.execute(
                 """
                     SELECT
@@ -147,7 +147,7 @@ class AssignmentRepository:
     # ─── GET BY TEACHER + SEMESTER ────────────────────────────
 
     async def get_by_teacher_semester(self, user_id: int, semester: str) -> list[dict]:
-        async with self.conn.cursor() as cur:
+        async with self.conn.cursor(DictCursor) as cur:
             await cur.execute(
                 """
                     SELECT
@@ -173,7 +173,7 @@ class AssignmentRepository:
     # ─── GET TEACHER SCHEDULE (Timetable bilen) ───────────────
 
     async def get_teacher_schedule(self, user_id: int) -> list[dict]:
-        async with self.conn.cursor() as cur:
+        async with self.conn.cursor(DictCursor) as cur:
             await cur.execute(
                 """
                     SELECT
