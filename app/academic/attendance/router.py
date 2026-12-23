@@ -55,6 +55,12 @@ async def get_students(
     summary="Bulk create attendance records",
     description="This endpoint allows teachers to bulk create attendance records for a lesson. "
     "The request body should contain a list of student IDs and their corresponding attendance status. ",
+    responses={
+        400: {
+            "description": "STUDENTS_NOT_IN_LESSON: some IDs are not students of "
+            "the lesson's section; nothing is saved."
+        }
+    },
 )
 async def bulk_create(
     lesson_id: int,

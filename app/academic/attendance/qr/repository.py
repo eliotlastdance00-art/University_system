@@ -148,7 +148,7 @@ class QrSessionRepository:
     ) -> bool:
         """Student şol lesson-yň section-yna degişlimi barlaýar.
 
-        lessons → timetable → subject_assignments → sections → user_roles
+        lessons → timetable → subject_assignments → user_profiles (same section) → roles = student
         """
         async with self.conn.cursor(DictCursor) as cur:
             await cur.execute("""
@@ -156,10 +156,11 @@ class QrSessionRepository:
                 FROM lessons l
                 JOIN timetable t        ON t.id = l.timetable_id
                 JOIN subject_assignments sa ON sa.id = t.assignment_id
-                JOIN sections sec       ON sec.id = sa.section_id
-                JOIN user_roles ur      ON ur.role_id = 3
+                JOIN user_profiles up   ON up.section_id = sa.section_id
+                JOIN user_roles ur      ON ur.user_id = up.user_id
+                JOIN roles r            ON r.id = ur.role_id AND r.name = 'student'
                 WHERE l.id = %s
-                  AND ur.user_id = %s
+                  AND up.user_id = %s
                 LIMIT 1
             """, (lesson_id, student_id))
             return await cur.fetchone() is not None
@@ -206,9 +207,10 @@ class QrSessionRepository:
                 FROM lessons l
                 JOIN timetable t        ON t.id = l.timetable_id
                 JOIN subject_assignments sa ON sa.id = t.assignment_id
-                JOIN sections sec       ON sec.id = sa.section_id
-                JOIN user_roles ur      ON ur.role_id = 3
-                JOIN users u            ON u.id = ur.user_id
+                JOIN user_profiles up   ON up.section_id = sa.section_id
+                JOIN user_roles ur      ON ur.user_id = up.user_id
+                JOIN roles r            ON r.id = ur.role_id AND r.name = 'student'
+                JOIN users u            ON u.id = up.user_id
                 WHERE l.id = %s
                 ORDER BY u.full_name
             """, (lesson_id,))

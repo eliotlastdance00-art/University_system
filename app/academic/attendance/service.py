@@ -6,6 +6,7 @@ from .exceptions import (
     AttendanceNotFoundError,
     AttendanceRecordsNotFoundError,
     NotLessonOwnerError,
+    StudentsNotInLessonError,
 )
 
 
@@ -37,6 +38,11 @@ class AttendanceService:
         self, lesson_id: int, data: AttendanceBulkCreate, current_user: dict
     ) -> list[dict]:
         await self._check_lesson_owner(lesson_id, get_user_id(current_user))
+
+        roster = {s["student_id"] for s in await self.repo.get_students_by_lesson(lesson_id)}
+        outsiders = sorted({r.student_id for r in data.records} - roster)
+        if outsiders:
+            raise StudentsNotInLessonError(outsiders)
 
         records = [
             {"user_id": r.student_id, "status": r.status.value} for r in data.records
