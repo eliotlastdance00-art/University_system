@@ -76,10 +76,11 @@ class AssignmentDetailResponse(BaseModel):
 class TeacherScheduleResponse(BaseModel):
     assignment_id: int
     subject_name: str
-    group_name: str
+    section_number: int
     semester: SemesterEnum
     timetable: list[dict] = []
-    # [{"day": "monday", "start_time": "09:00", "room": "301"}]
+    # [{"timetable_id": 1, "day": "monday", "start_time": "09:00",
+    #   "end_time": "10:20", "room": "301"}]
 
     class Config:
         from_attributes = True

@@ -32,7 +32,7 @@ const TeacherAssignmentsPage = () => {
     const lower = searchText.toLowerCase();
     return (
       (a.subject_name || '').toLowerCase().includes(lower) ||
-      (a.group_name || '').toLowerCase().includes(lower)
+      String(a.section_number ?? '').toLowerCase().includes(lower)
     );
   });
 
@@ -123,7 +123,7 @@ const TeacherAssignmentsPage = () => {
                       <span style={{ fontWeight: 500, color: 'var(--text-primary)' }}>{a.subject_name}</span>
                     </div>
                   </td>
-                  <td><span className="badge badge-info">{a.group_name}</span></td>
+                  <td><span className="badge badge-info">{a.section_number}</span></td>
                   <td>Semester {a.semester}</td>
                 </tr>
               ))}
