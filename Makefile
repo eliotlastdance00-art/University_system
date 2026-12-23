@@ -4,7 +4,7 @@
 # ═══════════════════════════════════════════════════════════
 
 .PHONY: help up down build rebuild logs ps shell-backend shell-db \
-        clean prune db-migrate status
+        clean prune migrate migrate-status status
 
 # Reňkli çykyş üçin
 GREEN  := \033[0;32m
@@ -31,6 +31,8 @@ help:
 	@echo "$(GREEN)Debug komandalar:$(RESET)"
 	@echo "  $(YELLOW)make shell-backend$(RESET) — backend container-a gir"
 	@echo "  $(YELLOW)make shell-db$(RESET)      — MySQL-e gir"
+	@echo "  $(YELLOW)make migrate$(RESET)       — DB migrasiýalaryny ýerine ýetir"
+	@echo "  $(YELLOW)make migrate-status$(RESET) — migrasiýalaryň ýagdaýy"
 	@echo "  $(YELLOW)make logs-backend$(RESET)  — diňe backend log-lary"
 	@echo "  $(YELLOW)make logs-frontend$(RESET) — diňe frontend log-lary"
 	@echo "  $(YELLOW)make logs-db$(RESET)       — diňe database log-lary"
@@ -96,6 +98,13 @@ status:
 # Backend container-a girmek
 shell-backend:
 	docker compose exec app /bin/sh
+
+# DB migrasiýalary: ýagdaýy görmek / ýerine ýetirmek
+migrate-status:
+	docker compose exec app python -m app.core.migrate status
+
+migrate:
+	docker compose exec app python -m app.core.migrate up
 
 # MySQL-e girmek
 shell-db:

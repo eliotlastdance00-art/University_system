@@ -126,8 +126,7 @@ pip install -r requirements.txt
 cp .env.example .env
 
 mysql -u root -p -e "CREATE DATABASE university_system CHARACTER SET utf8mb4"
-mysql -u root -p university_system < database/schema.sql
-for f in database/migrations/*.sql; do mysql -u root -p university_system < "$f"; done
+python -m app.core.migrate up   # applies database/migrations/*.sql in order
 
 uvicorn app.main:app --reload
 ```

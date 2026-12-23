@@ -60,6 +60,8 @@ RUN groupadd -g 1000 appuser && useradd -u 1000 -g appuser -m appuser
 COPY --from=builder /root/.local /home/appuser/.local
 
 COPY app ./app
+# SQL migrasiýalary: `python -m app.core.migrate up` şulary okaýar.
+COPY database ./database
 
 # Eýeçiligi appuser-e geçirýäris, ýogsam ýazma/okama hukuk ýalňyşlygy bolar.
 RUN chown -R appuser:appuser /code

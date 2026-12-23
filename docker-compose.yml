@@ -20,6 +20,7 @@ services:
         condition: service_healthy
     volumes:
       - ./app:/code/app
+      - ./database:/code/database:ro
 
   web:
     build:
@@ -94,6 +95,7 @@ services:
         condition: service_healthy
     volumes:
       - ./app:/code/app
+      - ./database:/code/database:ro
 
 volumes:
   db_data:
