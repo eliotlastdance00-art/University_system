@@ -1,6 +1,7 @@
 from app.academic.grades.exceptions import GradeNotFoundError, InvalidGradeValueError
-from app.academic.grades.repository import AuditLogRepository, GradeRepository
+from app.academic.grades.repository import GradeRepository
 from app.academic.grades.schemas import GradeCreate, GradeUpdate
+from app.core.audit_log import AuditAction, AuditLogger
 from app.core.dependencies import get_user_id
 from app.core.logger import logger
 
@@ -9,7 +10,9 @@ class GradeService:
     def __init__(self, conn):
         self.conn = conn
         self.grade_repo = GradeRepository(conn)
-        self.audit_repo = AuditLogRepository(conn)
+        # Shared audit writer: json.dumps(default=str) handles the Decimal
+        # and datetime values of grade rows (issue #37).
+        self.audit = AuditLogger(conn)
 
     async def create_grade(self, data: GradeCreate, current_user: dict):
         if data.score > data.max_score or data.score < 0:
@@ -21,9 +24,9 @@ class GradeService:
             grade_id = await self.grade_repo.create(data, get_user_id(current_user))
             new_grade = await self.grade_repo.get_by_id(grade_id)
 
-            await self.audit_repo.log_action(
+            await self.audit.log(
                 actor_id=get_user_id(current_user),
-                action="CREATE",
+                action=AuditAction.CREATE,
                 entity_name="grades",
                 entity_id=grade_id,
                 old_value=None,
@@ -61,9 +64,9 @@ class GradeService:
                 await self.grade_repo.update(grade_id, updates)
                 new_grade = await self.grade_repo.get_by_id(grade_id)
 
-                await self.audit_repo.log_action(
+                await self.audit.log(
                     actor_id=get_user_id(current_user),
-                    action="UPDATE",
+                    action=AuditAction.UPDATE,
                     entity_name="grades",
                     entity_id=grade_id,
                     old_value=old_grade,
@@ -94,9 +97,9 @@ class GradeService:
         try:
             await self.grade_repo.delete(grade_id)
 
-            await self.audit_repo.log_action(
+            await self.audit.log(
                 actor_id=get_user_id(current_user),
-                action="DELETE",
+                action=AuditAction.DELETE,
                 entity_name="grades",
                 entity_id=grade_id,
                 old_value=old_grade,
