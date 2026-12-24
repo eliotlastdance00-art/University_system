@@ -79,6 +79,10 @@ jobs:
       - name: Build (vite)
         run: npm run build
 
+      # Chunk-lar biri-birini aýlawly import etse brauzer loading-de galýar (issue #29)
+      - name: Chunk import cycles
+        run: npm run check:chunks
+
       # 4/4 — Bundle ölçeg büjeti (entry 996 kB-a gaýtmazlygy üçin)
       - name: Bundle budget
         run: npm run check:bundle

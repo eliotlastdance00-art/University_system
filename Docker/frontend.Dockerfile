@@ -82,6 +82,20 @@ RUN printf '%s\n' \
     '        try_files $uri $uri/ /index.html;' \
     '    }' \
     '' \
+    '    # ── index.html keşlenmesin (issue #29) ───────────────────' \
+    '    # Cache-Control bolmasa brauzer köne index.html-i öz çaklamasy' \
+    '    # bilen saklaýar (RFC 9111 4.2.2) we deploy-dan soň köne JS-i' \
+    '    # ýükleýär. no-cache: her gezek ETag bilen serwerden sorasyn.' \
+    '    # Bu ýerde add_header bolany üçin server derejesindäki headers' \
+    '    # miras alynmaýar, şonuň üçin howpsuzlyk headers-lary gaýtalanýar.' \
+    '    location = /index.html {' \
+    '        add_header Cache-Control "no-cache" always;' \
+    '        add_header X-Frame-Options "SAMEORIGIN"         always;' \
+    '        add_header X-Content-Type-Options "nosniff"     always;' \
+    '        add_header X-XSS-Protection "1; mode=block"     always;' \
+    '        add_header Referrer-Policy "strict-origin-when-cross-origin" always;' \
+    '    }' \
+    '' \
     '    # ── Static asset cache (JS/CSS/media — Vite hash bilen) ──' \
     '    location ~* \.(?:js|css|woff2?|ttf|otf|eot|svg|png|jpg|jpeg|gif|ico|webp|avif)$ {' \
     '        expires 1y;' \

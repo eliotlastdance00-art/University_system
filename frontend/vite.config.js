@@ -43,27 +43,32 @@ export default defineConfig({
     reportCompressedSize: false,
     chunkSizeWarningLimit: 700,
 
-    /* ── Vendor splitting (AUDIT F1/F28) ─────────────────────────
-       Öň: 996 kB ýeke `index.js` → ilkinji açylyşda hemmesi ýüklenýärdi.
-       Indi: framework / UI kit / agyr kitaphanalar aýratyn chunk-larda,
-       şonuň üçin olar uzak möhletli keşde galýar we diňe üýtgän
-       programma kody täzeden ýüklenýär.
-       Sahypa chunk-lary `config/routes.jsx`-däki `lazy()` bilen
-       awtomatiki bölünýär. */
-    rollupOptions: {
+    /* ── Vendor splitting (AUDIT F1/F28, issue #29) ───────────────
+       Framework / HTTP / Firebase / ikonlar aýratyn chunk-larda: olar uzak
+       möhletli keşde galýar, diňe üýtgän programma kody täzeden ýüklenýär.
+       QR we sahypalar (`config/routes.jsx`-däki `lazy()`) awtomatiki bölünýär
+       we diňe gerek sahypada ýüklenýär. Hemme zady tutýan `vendor` topary
+       ýok: ol QR-y hem ilkinji ýüke çekýärdi.
+
+       `strictExecutionOrder` hökmany. Öňki `manualChunks` bilen Rolldown
+       runtime kömekçilerini (`__export`) `client` chunk-yna goýup
+       client ↔ vendor-http aýlawyny döretdi: brauzer "e is not a function"
+       berip loading-de galýardy. Rolldown-yň runtime-y nirä goýmak
+       karary toparlaryň düzümine bagly (iki topar goşmak aýlawy gaýtardy);
+       bu opsiýa chunk-laryň ýerine ýetiriliş tertibini kepillendirýär:
+       https://rolldown.rs/in-depth/advanced-chunks
+       `npm run check:chunks` CI-de aýlawly importy barlaýar. */
+    rolldownOptions: {
       output: {
-        manualChunks(id) {
-          if (!id.includes('node_modules')) return undefined;
-
-          // Firebase iň agyr baglylyk (~300 kB) — diňe FCM gerek bolanda
-          if (id.includes('/firebase/') || id.includes('@firebase')) return 'vendor-firebase';
-          if (id.includes('html5-qrcode') || id.includes('qrcode.react')) return 'vendor-qr';
-          if (id.includes('lucide-react')) return 'vendor-icons';
-          if (id.includes('react-router')) return 'vendor-router';
-          if (id.includes('/react/') || id.includes('/react-dom/') || id.includes('scheduler')) return 'vendor-react';
-          if (id.includes('axios') || id.includes('jwt-decode')) return 'vendor-http';
-
-          return 'vendor';
+        strictExecutionOrder: true,
+        codeSplitting: {
+          groups: [
+            { name: 'vendor-firebase', test: /[\\/]node_modules[\\/](firebase|@firebase|idb)[\\/]/, priority: 50 },
+            { name: 'vendor-icons', test: /[\\/]node_modules[\\/]lucide-react[\\/]/, priority: 40 },
+            { name: 'vendor-react', test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/, priority: 30 },
+            { name: 'vendor-router', test: /[\\/]node_modules[\\/](react-router|react-router-dom)[\\/]/, priority: 20 },
+            { name: 'vendor-http', test: /[\\/]node_modules[\\/](axios|jwt-decode)[\\/]/, priority: 10 },
+          ],
         },
       },
     },
