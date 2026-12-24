@@ -85,7 +85,7 @@ def test_other_teacher_is_refused(call):
 @pytest.mark.parametrize("call", LESSON_CALLS.values(), ids=LESSON_CALLS.keys())
 @pytest.mark.parametrize("user", [OWNER, ADMIN], ids=["owner", "admin"])
 def test_owner_and_admin_are_allowed(call, user):
-    asyncio.run(call(attendance_service(), user))
+    assert asyncio.run(call(attendance_service(), user))
 
 
 def test_update_of_missing_attendance_is_404_before_ownership():
@@ -108,7 +108,7 @@ def test_student_cannot_read_another_student(call):
 @pytest.mark.parametrize("call", STUDENT_CALLS.values(), ids=STUDENT_CALLS.keys())
 @pytest.mark.parametrize(("student_id", "user"), [(441, STUDENT), (442, ADMIN)], ids=["own", "admin"])
 def test_student_reads_own_and_admin_reads_any(call, student_id, user):
-    asyncio.run(call(attendance_service(), student_id, user))
+    assert asyncio.run(call(attendance_service(), student_id, user))
 
 
 # ── Section students ──
@@ -144,3 +144,52 @@ def test_teacher_cannot_list_students_of_a_section_they_do_not_teach():
 )
 def test_section_students_allowed(section_id, user):
     assert asyncio.run(section_service().get_section_student(section_id, user))
+
+
+# ── The real repository queries (cursor-level fake) ──
+
+from app.academic.attendance.repository import AttendanceRepository  # noqa: E402
+from app.academic.sections.repository import SectionRepository  # noqa: E402
+
+
+class FakeCursor:
+    def __init__(self, conn):
+        self.conn = conn
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *exc):
+        return False
+
+    async def execute(self, sql, params):
+        self.conn.executed.append((" ".join(sql.split()), params))
+
+    async def fetchone(self):
+        return self.conn.row
+
+
+class FakeConn:
+    def __init__(self, row):
+        self.row = row
+        self.executed = []
+
+    def cursor(self, *args):
+        return FakeCursor(self)
+
+
+@pytest.mark.parametrize(("row", "expected"), [((3,), 3), (None, None)])
+def test_get_lesson_id_query(row, expected):
+    conn = FakeConn(row)
+    assert asyncio.run(AttendanceRepository(conn).get_lesson_id(7)) == expected
+    assert conn.executed == [("SELECT lesson_id FROM attendance WHERE id = %s", (7,))]
+
+
+@pytest.mark.parametrize(("row", "expected"), [((1,), True), (None, False)])
+def test_teaches_section_query(row, expected):
+    conn = FakeConn(row)
+    assert asyncio.run(SectionRepository(conn).teaches_section(41, 11)) is expected
+    assert conn.executed == [(
+        "SELECT 1 FROM subject_assignments WHERE user_id = %s AND section_id = %s LIMIT 1",
+        (41, 11),
+    )]
