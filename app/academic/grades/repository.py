@@ -58,3 +58,41 @@ class GradeRepository:
                 "SELECT * FROM grades WHERE student_id = %s", (student_id,)
             )
             return await cur.fetchall()
+
+    async def teaches_student_subject(
+        self, teacher_id: int, student_id: int, subject_id: int
+    ) -> bool:
+        """True when the teacher teaches this subject in the student's section."""
+        async with self.conn.cursor() as cur:
+            await cur.execute(
+                """
+                SELECT 1
+                FROM subject_assignments sa
+                JOIN user_profiles up ON up.section_id = sa.section_id
+                WHERE sa.user_id = %s AND up.user_id = %s AND sa.subject_id = %s
+                LIMIT 1
+                """,
+                (teacher_id, student_id, subject_id),
+            )
+            return await cur.fetchone() is not None
+
+    async def get_by_student_for_teacher(self, student_id: int, teacher_id: int):
+        """The student's grades, only for subjects the teacher teaches in the student's section."""
+        async with self.conn.cursor(DictCursor) as cur:
+            await cur.execute(
+                """
+                SELECT g.*
+                FROM grades g
+                WHERE g.student_id = %s
+                  AND EXISTS (
+                      SELECT 1
+                      FROM subject_assignments sa
+                      JOIN user_profiles up ON up.section_id = sa.section_id
+                      WHERE sa.user_id = %s
+                        AND sa.subject_id = g.subject_id
+                        AND up.user_id = g.student_id
+                  )
+                """,
+                (student_id, teacher_id),
+            )
+            return await cur.fetchall()

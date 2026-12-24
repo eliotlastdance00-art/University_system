@@ -34,7 +34,7 @@ async def get_grade(
     db: DbConnection,
 ):
     service = GradeService(db)
-    return await service.get_grade(grade_id)
+    return await service.get_grade(grade_id, current_user)
 
 
 @router.put("/{grade_id}", response_model=GradeResponse)
@@ -65,4 +65,4 @@ async def get_grades_for_student(
     db: DbConnection,
 ):
     service = GradeService(db)
-    return await service.get_grades_for_student(student_id)
+    return await service.get_grades_for_student(student_id, current_user)

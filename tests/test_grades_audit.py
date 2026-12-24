@@ -30,6 +30,9 @@ class FakeGradeRepo:
     def __init__(self):
         self.current = row()
 
+    async def teaches_student_subject(self, teacher_id, student_id, subject_id):
+        return True  # ownership is tested in test_grades_ownership.py
+
     async def create(self, data, created_by):
         return 1
 
