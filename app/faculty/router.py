@@ -4,7 +4,7 @@ from aiomysql import Connection
 from fastapi import APIRouter, Depends
 
 from app.core.database import get_db
-from app.core.dependencies import admin_or_dean, admin_required, get_user_id
+from app.core.dependencies import admin_or_dean, admin_required, get_current_user, get_user_id
 from app.faculty.service import FacultyService
 
 from .schemas import FacultyCreate, FacultyResponse, FacultyUpdate
@@ -13,6 +13,7 @@ router = APIRouter()
 
 CurrentUser = Annotated[dict, Depends(admin_or_dean)]
 AdminUser = Annotated[dict, Depends(admin_required)]
+SignedInUser = Annotated[dict, Depends(get_current_user)]
 DbConnection = Annotated[Connection, Depends(get_db)]
 
 
@@ -94,6 +95,7 @@ async def delete_faculty(
 @router.get("/{id}/departments", response_model=list[dict])
 async def get_faculty_department(
     id: int,
+    current_user: SignedInUser,
     conn: DbConnection,
 ) -> list[dict]:
     service = FacultyService(conn)
