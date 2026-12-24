@@ -1,4 +1,8 @@
-from app.academic.grades.exceptions import GradeNotFoundError, InvalidGradeValueError
+from app.academic.grades.exceptions import (
+    GradeNotFoundError,
+    InvalidGradeValueError,
+    UnauthorizedGradeAccessError,
+)
 from app.academic.grades.repository import GradeRepository
 from app.academic.grades.schemas import GradeCreate, GradeUpdate
 from app.core.audit_log import AuditAction, AuditLogger
@@ -14,9 +18,36 @@ class GradeService:
         # and datetime values of grade rows (issue #37).
         self.audit = AuditLogger(conn)
 
+    # ─── Ownership (issue #39) ──────────────────────────────
+
+    async def _check_write_access(self, student_id: int, subject_id: int, current_user: dict):
+        """Admin: every grade. Teacher: only a subject they teach in the student's section."""
+        if current_user.get("role") == "admin":
+            return
+        if not await self.grade_repo.teaches_student_subject(
+            get_user_id(current_user), student_id, subject_id
+        ):
+            raise UnauthorizedGradeAccessError()
+
+    async def _check_read_access(self, grade: dict, current_user: dict):
+        """Student: own grades. Teacher: as for writes. Other staff: every grade."""
+        role = current_user.get("role")
+        if role == "student":
+            if get_user_id(current_user) != grade["student_id"]:
+                raise UnauthorizedGradeAccessError()
+        elif role == "teacher":
+            await self._check_write_access(grade["student_id"], grade["subject_id"], current_user)
+
+    async def _get_existing(self, grade_id: int) -> dict:
+        grade = await self.grade_repo.get_by_id(grade_id)
+        if not grade:
+            raise GradeNotFoundError(f"Grade with id {grade_id} not found")
+        return grade
+
     async def create_grade(self, data: GradeCreate, current_user: dict):
         if data.score > data.max_score or data.score < 0:
             raise InvalidGradeValueError("Score must be between 0 and max_score")
+        await self._check_write_access(data.student_id, data.subject_id, current_user)
 
         try:
             # Transaction is managed by get_db dependency. We execute both queries.
@@ -49,9 +80,8 @@ class GradeService:
             raise
 
     async def update_grade(self, grade_id: int, data: GradeUpdate, current_user: dict):
-        old_grade = await self.grade_repo.get_by_id(grade_id)
-        if not old_grade:
-            raise GradeNotFoundError(f"Grade with id {grade_id} not found")
+        old_grade = await self._get_existing(grade_id)
+        await self._check_write_access(old_grade["student_id"], old_grade["subject_id"], current_user)
 
         updates = data.model_dump(exclude_unset=True)
         if updates:
@@ -90,9 +120,8 @@ class GradeService:
         return old_grade
 
     async def delete_grade(self, grade_id: int, current_user: dict):
-        old_grade = await self.grade_repo.get_by_id(grade_id)
-        if not old_grade:
-            raise GradeNotFoundError(f"Grade with id {grade_id} not found")
+        old_grade = await self._get_existing(grade_id)
+        await self._check_write_access(old_grade["student_id"], old_grade["subject_id"], current_user)
 
         try:
             await self.grade_repo.delete(grade_id)
@@ -119,11 +148,17 @@ class GradeService:
             logger.error(f"Failed to delete grade: {e!s}")
             raise
 
-    async def get_grade(self, grade_id: int):
-        grade = await self.grade_repo.get_by_id(grade_id)
-        if not grade:
-            raise GradeNotFoundError(f"Grade with id {grade_id} not found")
+    async def get_grade(self, grade_id: int, current_user: dict):
+        grade = await self._get_existing(grade_id)
+        await self._check_read_access(grade, current_user)
         return grade
 
-    async def get_grades_for_student(self, student_id: int):
+    async def get_grades_for_student(self, student_id: int, current_user: dict):
+        role = current_user.get("role")
+        if role == "student" and get_user_id(current_user) != student_id:
+            raise UnauthorizedGradeAccessError()
+        if role == "teacher":
+            return await self.grade_repo.get_by_student_for_teacher(
+                student_id, get_user_id(current_user)
+            )
         return await self.grade_repo.get_by_student(student_id)
