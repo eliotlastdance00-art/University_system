@@ -198,6 +198,13 @@ class AttendanceRepository:
                 return await cur.fetchall()
 
 
+    async def get_lesson_id(self, attendance_id: int) -> int | None:
+        """Lesson of an attendance record, or None when the record does not exist."""
+        async with self.conn.cursor() as cur:
+            await cur.execute("SELECT lesson_id FROM attendance WHERE id = %s", (attendance_id,))
+            row = await cur.fetchone()
+            return row[0] if row else None
+
     # ─── UPDATE ──────────────────────────────────────────────
 
     async def update(

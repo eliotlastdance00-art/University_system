@@ -60,7 +60,7 @@ async def delete_section(current_user: AdminUser, id: int, conn: DbConnection):
 @router.get("/{id}/students", response_model=list[dict])
 async def get_section_student(current_user: StaffUser, id: int, conn: DbConnection):
     service = SectionService(conn)
-    return await service.get_section_student(id)
+    return await service.get_section_student(id, current_user)
 
 
 @router.get("/{id}/timetable")

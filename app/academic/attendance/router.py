@@ -99,7 +99,7 @@ async def get_by_lesson(
     conn: DbConnection,
 ):
     service = AttendanceService(conn)
-    return await service.get_by_lesson(lesson_id)
+    return await service.get_by_lesson(lesson_id, current_user)
 
 
 @router.get(
@@ -113,7 +113,7 @@ async def get_lesson_stats(
     conn: DbConnection,
 ):
     service = AttendanceService(conn)
-    return await service.get_lesson_stats(lesson_id)
+    return await service.get_lesson_stats(lesson_id, current_user)
 
 
 # ─── ADMIN ──────────────────────────────────────────────────
@@ -130,7 +130,7 @@ async def get_by_student(
     conn: DbConnection,
 ):
     service = AttendanceService(conn)
-    return await service.get_by_student(student_id)
+    return await service.get_by_student(student_id, current_user)
 
 
 @router.get(
@@ -145,7 +145,7 @@ async def get_my_stats(
 ):
     service = AttendanceService(conn)
 
-    return await service.get_student_stats(get_user_id(current_user))
+    return await service.get_student_stats(get_user_id(current_user), current_user)
 
 
 @router.get(
@@ -159,7 +159,7 @@ async def get_student_stats(
     conn: DbConnection,
 ):
     service = AttendanceService(conn)
-    return await service.get_student_stats(student_id)
+    return await service.get_student_stats(student_id, current_user)
 
 
 @router.get(

@@ -1,4 +1,6 @@
-from .exceptions import SectionNotFoundError
+from app.core.dependencies import get_user_id
+
+from .exceptions import NotSectionTeacherError, SectionNotFoundError
 from .repository import SectionRepository
 from .schemas import SectionCreate, UpdateSection
 
@@ -40,6 +42,11 @@ class SectionService:
         await self.repo.delete_section(id)
         return {"message": "Successfully deleted that section"}
 
-    async def get_section_student(self, id: int) -> list[dict]:
+    async def get_section_student(self, id: int, current_user: dict) -> list[dict]:
         await self._get_or_404(id)
+        # Admin and dean see every section; a teacher only sections they teach.
+        if current_user.get("role") == "teacher" and not await self.repo.teaches_section(
+            get_user_id(current_user), id
+        ):
+            raise NotSectionTeacherError()
         return await self.repo.get_section_students(id)
