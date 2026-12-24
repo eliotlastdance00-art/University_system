@@ -25,7 +25,7 @@
 2. 🔴 `app/profile/services.py:82` — täze parol **hash-lenmän** bazada açyk tekstde saklanýar.
 3. 🔴 `sections / cohorts / programs / subjects / academic_years / (we bölekleýin timetable)` router-lerinde **hiç hili auth ýok** → internete çykarylsa, her kim fakultet/bölüm/toary döredip, öçürip bilýär.
 4. 🔴 `NameError: get_user_id` — `grades/service.py` we `assignments/router.py` import etmän ulanýar → bu endpoint-ler **100% 500** berýär.
-5. 🔴 `lessons/router.py:20` — `Teacher = Annotated[dict, (teacher_required)]` (`Depends()` ýatdyrylan) → mugallym endpoint-leri **auth-syz** we JSON body talap edýär.
+5. ✅ (#32 düzedildi) `lessons/router.py:20` — `Teacher = Annotated[dict, (teacher_required)]` (`Depends()` ýatdyrylan) → mugallym endpoint-leri **auth-syz** we JSON body talap edýär.
 
 ---
 
@@ -151,7 +151,7 @@ exceptions.py→ AppError şahalary
 | **B2** | `app/academic/assignments/router.py:137,153,165` | şol bir — `get_user_id` import ýok | `/assignments/my`, `/my/semester/{s}`, `/my/schedule` → 500. Mugallym dashboard-y **işlemeýär**. |
 | **B3** | `app/academic/programs/service.py:1,3` | `ProgramRepository` **iki gezek import** (absolute + relative) | Pyflakes: "redefinition of unused". Zyýansyz ýöne kod hiliniň görkezijisi. |
 | **B4** | `app/core/database.py:5` | `pool: aiomysql.Pool \| None` — diňe **annotation**, başlangyç baha **berilmeýär** (`= None` ýok) | 🟠 `pool_create()` çagyrylman `get_db()` işledilse (test, ýa-da lifespan şowsuz), `if pool is None` → `NameError: name 'pool' is not defined` — niýetlenen `RuntimeError` deregine. Pyflakes hem `undefined name 'pool'` diýýär (setir 31, 34). |
-| **B5** | `app/academic/lessons/router.py:20` | `Teacher = Annotated[dict, (teacher_required)]` — `Depends()` **ýatdyrylan** | FastAPI muny metadata hasaplap **ýok sayýar** → `current_user: Teacher` = "body-de `dict` iber" diýmek. Netije: **auth ýok** + 422 body talaby. `/lessons/{id}/start`, `/cancel`, `/my/history`, `/my/stats` hemmesi bozuk. |
+| ~~**B5**~~ ✅ #32 | `app/academic/lessons/router.py:20` | `Teacher = Annotated[dict, (teacher_required)]` — `Depends()` **ýatdyrylan** | FastAPI muny metadata hasaplap **ýok sayýar** → `current_user: Teacher` = "body-de `dict` iber" diýmek. Netije: **auth ýok** + 422 body talaby. `/lessons/{id}/start`, `/cancel`, `/my/history`, `/my/stats` hemmesi bozuk. |
 | **B6** | `app/academic/subjects/__init.py` | Faýl ady `__init.py` (astynda çyzyk ýok) → `__init__.py` **ýok** | Python 3-de namespace package hökmünde işleýär (şonuň üçin häzir crash däl), ýöne **ýalňyş**; tooling (pytest, mypy, package build) muny tanamaýar. |
 | **B7** | `app/auth/repository.py:125` | `cur.execute(sql, (department))` — **vergül ýok** | String → aiomysql ony char yzygiderliligi hökmünde görýär → "not all arguments converted". (`find_id` häzir hiç ýerden çagyrylmaýar = öli kod, ýöne partlaýjy.) |
 | **B8** | `app/main.py:44` | `init_firebase(settings.FIREBASE_CREDENTIALS_PATH)` — `None` bolsa `credentials.Certificate(None)` | `.env`-de Firebase ýok bolsa **app başlanmaýar**. |

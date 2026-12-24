@@ -13,12 +13,6 @@ from app.core.dependencies import teacher_required
 from app.main import app
 
 
-def all_dependency_calls(dependant):
-    for dep in dependant.dependencies:
-        yield dep.call
-        yield from all_dependency_calls(dep)
-
-
 def body_schemas():
     """(operation, JSON body schema) for every endpoint, from the public OpenAPI spec."""
     spec = app.openapi()
@@ -57,4 +51,8 @@ def test_lesson_teacher_endpoints_require_teacher(endpoint):
         r for r in lessons_router.routes
         if isinstance(r, APIRoute) and r.endpoint.__name__ == endpoint
     )
-    assert teacher_required in set(all_dependency_calls(route.dependant))
+    # The parameter that the endpoint reads as the user must itself be the
+    # teacher_required dependency: a body field or an extra unused
+    # dependency next to it would not pass.
+    user_deps = [d for d in route.dependant.dependencies if d.name == "current_user"]
+    assert [d.call for d in user_deps] == [teacher_required]
