@@ -16,8 +16,17 @@ router = APIRouter()
 
 DbConnection = Annotated[Connection, Depends(get_db)]
 
+# Ownership refusal raised by GradeService (issue #39).
+FORBIDDEN = {
+    403: {
+        "description": "UNAUTHORIZED_GRADE_ACCESS: a teacher who does not teach this "
+        "subject in the student's section, or a student asking for another "
+        "student's grades."
+    }
+}
 
-@router.post("/", response_model=GradeResponse, status_code=status.HTTP_201_CREATED)
+
+@router.post("/", response_model=GradeResponse, status_code=status.HTTP_201_CREATED, responses=FORBIDDEN)
 async def create_grade(
     data: GradeCreate,
     current_user: Annotated[dict, Depends(admin_or_teacher)],
@@ -27,7 +36,7 @@ async def create_grade(
     return await service.create_grade(data, current_user)
 
 
-@router.get("/{grade_id}", response_model=GradeResponse)
+@router.get("/{grade_id}", response_model=GradeResponse, responses=FORBIDDEN)
 async def get_grade(
     grade_id: int,
     current_user: Annotated[dict, Depends(get_current_user)],
@@ -37,7 +46,7 @@ async def get_grade(
     return await service.get_grade(grade_id, current_user)
 
 
-@router.put("/{grade_id}", response_model=GradeResponse)
+@router.put("/{grade_id}", response_model=GradeResponse, responses=FORBIDDEN)
 async def update_grade(
     grade_id: int,
     data: GradeUpdate,
@@ -48,7 +57,7 @@ async def update_grade(
     return await service.update_grade(grade_id, data, current_user)
 
 
-@router.delete("/{grade_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/{grade_id}", status_code=status.HTTP_204_NO_CONTENT, responses=FORBIDDEN)
 async def delete_grade(
     grade_id: int,
     current_user: Annotated[dict, Depends(admin_or_teacher)],
@@ -58,7 +67,7 @@ async def delete_grade(
     await service.delete_grade(grade_id, current_user)
 
 
-@router.get("/student/{student_id}", response_model=list[GradeResponse])
+@router.get("/student/{student_id}", response_model=list[GradeResponse], responses=FORBIDDEN)
 async def get_grades_for_student(
     student_id: int,
     current_user: Annotated[dict, Depends(get_current_user)],

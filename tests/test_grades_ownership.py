@@ -40,10 +40,12 @@ class FakeGradeRepo:
         pass
 
     async def get_by_student(self, student_id):
+        if student_id != 613:
+            return []
         return [dict(GRADE), {**GRADE, "id": 4, "subject_id": 9}]
 
     async def get_by_student_for_teacher(self, student_id, teacher_id):
-        return [dict(GRADE)] if teacher_id == 42 else []
+        return [dict(GRADE)] if (student_id, teacher_id) == (613, 42) else []
 
 
 class NoAudit:
@@ -91,6 +93,11 @@ def test_get_grade_refused(user):
 @pytest.mark.parametrize("user", [OWNER, STUDENT, ADMIN, DEAN], ids=["owner", "own-student", "admin", "dean"])
 def test_get_grade_allowed(user):
     assert asyncio.run(service().get_grade(3, user))["id"] == 3
+
+
+@pytest.mark.parametrize("user", [ADMIN, DEAN, OWNER], ids=["admin", "dean", "owner-teacher"])
+def test_grade_list_uses_the_requested_student(user):
+    assert asyncio.run(service().get_grades_for_student(999, user)) == []
 
 
 def test_student_cannot_list_another_students_grades():
@@ -154,6 +161,8 @@ def test_teaches_student_subject_query(row, expected):
     assert asyncio.run(GradeRepository(conn).teaches_student_subject(42, 613, 6)) is expected
     sql, params = conn.executed[0]
     assert "JOIN user_profiles up ON up.section_id = sa.section_id" in sql
+    assert "JOIN roles r ON r.id = ur.role_id AND r.name = 'student'" in sql
+    assert "WHERE sa.user_id = %s AND up.user_id = %s AND sa.subject_id = %s" in sql
     assert params == (42, 613, 6)
 
 
@@ -161,5 +170,14 @@ def test_teacher_grade_list_query():
     conn = FakeConn([{"id": 3}])
     assert asyncio.run(GradeRepository(conn).get_by_student_for_teacher(613, 42)) == [{"id": 3}]
     sql, params = conn.executed[0]
-    assert "sa.subject_id = g.subject_id" in sql and "up.user_id = g.student_id" in sql
+    assert "WHERE g.student_id = %s AND EXISTS" in sql
+    assert "JOIN roles r ON r.id = ur.role_id AND r.name = 'student'" in sql
+    assert "WHERE sa.user_id = %s AND sa.subject_id = g.subject_id AND up.user_id = g.student_id" in sql
     assert params == (613, 42)
+
+
+def test_grade_routes_document_403():
+    from app.academic.grades.router import router
+
+    for route in router.routes:
+        assert 403 in route.responses, route.path

@@ -62,13 +62,15 @@ class GradeRepository:
     async def teaches_student_subject(
         self, teacher_id: int, student_id: int, subject_id: int
     ) -> bool:
-        """True when the teacher teaches this subject in the student's section."""
+        """True when the teacher teaches this subject in the section of this student account."""
         async with self.conn.cursor() as cur:
             await cur.execute(
                 """
                 SELECT 1
                 FROM subject_assignments sa
                 JOIN user_profiles up ON up.section_id = sa.section_id
+                JOIN user_roles ur ON ur.user_id = up.user_id
+                JOIN roles r ON r.id = ur.role_id AND r.name = 'student'
                 WHERE sa.user_id = %s AND up.user_id = %s AND sa.subject_id = %s
                 LIMIT 1
                 """,
@@ -88,6 +90,8 @@ class GradeRepository:
                       SELECT 1
                       FROM subject_assignments sa
                       JOIN user_profiles up ON up.section_id = sa.section_id
+                      JOIN user_roles ur ON ur.user_id = up.user_id
+                      JOIN roles r ON r.id = ur.role_id AND r.name = 'student'
                       WHERE sa.user_id = %s
                         AND sa.subject_id = g.subject_id
                         AND up.user_id = g.student_id
