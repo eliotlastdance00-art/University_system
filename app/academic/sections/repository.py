@@ -101,6 +101,15 @@ class SectionRepository:
         return result 
 
 
+    async def teaches_section(self, user_id: int, section_id: int) -> bool:
+        """True when the user has a subject assignment in this section."""
+        async with self.conn.cursor() as cur:
+            await cur.execute(
+                "SELECT 1 FROM subject_assignments WHERE user_id = %s AND section_id = %s LIMIT 1",
+                (user_id, section_id),
+            )
+            return await cur.fetchone() is not None
+
     async def get_section_students(self,id:int)->list[dict]:
         async with self.conn.cursor(DictCursor) as cur:
             await cur.execute("""

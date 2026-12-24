@@ -54,6 +54,15 @@ class NotLessonOwnerError(ForbiddenError):
         super().__init__(message)
 
 
+class NotOwnAttendanceError(ForbiddenError):
+    """Raised when a student asks for another student's attendance."""
+
+    error_code = "NOT_OWN_ATTENDANCE"
+
+    def __init__(self, message: str = "You can only view your own attendance"):
+        super().__init__(message)
+
+
 # ─── QR Session Exceptions ──────────────────────────────────
 
 

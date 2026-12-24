@@ -4,10 +4,11 @@ Sections domain exceptions.
 Hierarchy:
   AppError
   ├── NotFoundError  →  SectionNotFoundError
-  └── ConflictError  →  SectionCapacityExceededError
+  ├── ConflictError  →  SectionCapacityExceededError
+  └── ForbiddenError →  NotSectionTeacherError
 """
 
-from app.core.exceptions import ConflictError, NotFoundError
+from app.core.exceptions import ConflictError, ForbiddenError, NotFoundError
 
 
 class SectionNotFoundError(NotFoundError):
@@ -25,4 +26,13 @@ class SectionCapacityExceededError(ConflictError):
     error_code = "SECTION_CAPACITY_EXCEEDED"
 
     def __init__(self, message: str = "Section is at full capacity"):
+        super().__init__(message)
+
+
+class NotSectionTeacherError(ForbiddenError):
+    """Raised when a teacher asks for a section they do not teach."""
+
+    error_code = "NOT_SECTION_TEACHER"
+
+    def __init__(self, message: str = "You do not teach this section"):
         super().__init__(message)
