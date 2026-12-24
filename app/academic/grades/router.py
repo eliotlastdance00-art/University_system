@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Any
 
 from aiomysql import Connection
 from fastapi import APIRouter, Depends, status
@@ -17,7 +17,7 @@ router = APIRouter()
 DbConnection = Annotated[Connection, Depends(get_db)]
 
 # Ownership refusal raised by GradeService (issue #39).
-FORBIDDEN = {
+FORBIDDEN: dict[int | str, dict[str, Any]] = {
     403: {
         "description": "UNAUTHORIZED_GRADE_ACCESS: a teacher who does not teach this "
         "subject in the student's section, or a student asking for another "
