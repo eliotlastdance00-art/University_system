@@ -1,7 +1,6 @@
 from datetime import date
 from typing import Annotated
 
-from aiomysql import Connection
 from fastapi import APIRouter, Depends
 
 from app.academic.lessons.schemas import (
@@ -10,13 +9,12 @@ from app.academic.lessons.schemas import (
     LessonStatsResponse,
 )
 from app.academic.lessons.service import LessonService
-from app.core.database import get_db
+from app.core.database import DbConnection
 from app.core.dependencies import admin_required, teacher_required
 
 router = APIRouter()
 
 AdminUser = Annotated[dict, Depends(admin_required)]
-DbConnection = Annotated[Connection, Depends(get_db)]
 Teacher = Annotated[dict, Depends(teacher_required)]
 # ─── ADMIN ──────────────────────────────────────────────────
 

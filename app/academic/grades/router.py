@@ -1,11 +1,10 @@
 from typing import Annotated, Any
 
-from aiomysql import Connection
 from fastapi import APIRouter, Depends, status
 
 from app.academic.grades.schemas import GradeCreate, GradeResponse, GradeUpdate
 from app.academic.grades.service import GradeService
-from app.core.database import get_db
+from app.core.database import DbConnection
 from app.core.dependencies import (
     admin_or_teacher,
     get_current_user,
@@ -13,8 +12,6 @@ from app.core.dependencies import (
 
 router = APIRouter()
 
-
-DbConnection = Annotated[Connection, Depends(get_db)]
 
 # Ownership refusal raised by GradeService (issue #39).
 FORBIDDEN: dict[int | str, dict[str, Any]] = {

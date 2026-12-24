@@ -1,9 +1,8 @@
 from typing import Annotated
 
-from aiomysql import Connection
 from fastapi import APIRouter, Depends
 
-from app.core.database import get_db
+from app.core.database import DbConnection
 from app.core.dependencies import get_current_user, get_user_id
 
 from .schemas import UpdatePassword, UpdateProfile
@@ -11,7 +10,6 @@ from .services import ProfileService
 
 router = APIRouter()
 CurrentUser = Annotated[dict, Depends(get_current_user)]
-DbConnection = Annotated[Connection, Depends(get_db)]
 
 
 # router.py

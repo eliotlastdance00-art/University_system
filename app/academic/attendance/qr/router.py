@@ -4,7 +4,6 @@ QR Attendance Router — API Endpoints.
 
 from typing import Annotated
 
-from aiomysql import Connection
 from fastapi import APIRouter, Depends, Request
 
 from app.academic.attendance.qr.schemas import (
@@ -16,7 +15,7 @@ from app.academic.attendance.qr.schemas import (
     QrVerifyResponse,
 )
 from app.academic.attendance.qr.service import QrAttendanceService
-from app.core.database import get_db
+from app.core.database import DbConnection
 from app.core.dependencies import (
     admin_or_teacher,
     get_current_user,
@@ -29,7 +28,6 @@ router = APIRouter()
 TeacherUser = Annotated[dict, Depends(teacher_required)]
 AdminOrTeacherUser = Annotated[dict, Depends(admin_or_teacher)]
 CurrentUser = Annotated[dict, Depends(get_current_user)]
-DbConnection = Annotated[Connection, Depends(get_db)]
 
 
 # ─── MUGALLYM (TEACHER) ENDPOINTS ────────────────────────────

@@ -1,9 +1,8 @@
 from typing import Annotated
 
-from aiomysql import Connection
 from fastapi import APIRouter, Depends
 
-from app.core.database import get_db
+from app.core.database import DbConnection
 from app.core.dependencies import admin_or_dean, admin_required, get_current_user, get_user_id
 from app.faculty.service import FacultyService
 
@@ -14,7 +13,6 @@ router = APIRouter()
 CurrentUser = Annotated[dict, Depends(admin_or_dean)]
 AdminUser = Annotated[dict, Depends(admin_required)]
 SignedInUser = Annotated[dict, Depends(get_current_user)]
-DbConnection = Annotated[Connection, Depends(get_db)]
 
 
 @router.post(
