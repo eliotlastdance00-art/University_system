@@ -27,12 +27,14 @@ DbConnection = Annotated[Connection, Depends(get_db)]
     response_model=UserResponse,
     status_code=status.HTTP_201_CREATED,
     summary="Create user",
-    description="Register a new user. Email must be unique and password at least 8 characters.",
+    description="Admin creates a user account. Email must be unique and password at least 8 characters.",
 )
-async def create_user(data: UserCreate, conn: DbConnection) -> UserResponse:
+async def create_user(
+    data: UserCreate, current_user: CurrentUser, conn: DbConnection
+) -> UserResponse:
+    # Açyk registrasiýa ýapyldy (issue #33): hasaby diňe admin döredýär.
     service = UserService(conn)
-    # current_user ýok - açyk registrasiýa endpoint, actor_id=None bolup galýar
-    return await service.user_create(data)
+    return await service.user_create(data, actor_id=get_user_id(current_user))
 
 
 @router.get(

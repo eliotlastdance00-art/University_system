@@ -94,6 +94,12 @@ async def admin_or_teacher(current_user: CurrentUser):
     return current_user
 
 
+async def admin_dean_or_teacher(current_user: CurrentUser):
+    if current_user.get("role") not in ["admin", "dean", "teacher"]:
+        raise HTTPException(status_code=403, detail="Admin, Dean or Teacher access required")
+    return current_user
+
+
 # ─── Pagination ─────────────────────────────────────────────
 
 
