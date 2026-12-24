@@ -165,7 +165,7 @@ Capacitor bilen PWA-ny iOS/Android gaplamak **ýa-da** React Native/Expo. Karar 
 | ID | Faýl | Nämä täsir edýär | Haýsy frontend fazasy blokirlenýär |
 |---|---|---|---|
 | **B1, B2** | `grades/service.py`, `assignments/router.py` | `NameError: get_user_id` → **500** | F3.5, F4 (grades) |
-| **B5** | `lessons/router.py:20` | `Depends()` ýok → **unauthenticated + 422** | F3.2 |
+| ~~**B5**~~ | `lessons/router.py:20` | ✅ düzedildi (#32): `Depends(teacher_required)` | F3.2 |
 | **B9, B10** | `attendance/schemas.py`, `repository.py` | `student_id` vs `user_id` → **500** (teacher attendance tutuşlygyna işlemeýär) | F3.3, F4 |
 | **B11** | `attendance/schemas.py` | `late`/`excused` enum-da ýok → **422** | F3.4 |
 | **B12** | `attendance/repository.py:24` | hardcoded `role_id = 3` → student sanawy boş/ýalňyş | F3.3, F4 |
