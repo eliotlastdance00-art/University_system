@@ -85,8 +85,10 @@ def test_endpoint_requires_token(key, op):
 
 
 def test_public_list_is_exact():
-    keys = {k for k, _ in operations()}
-    assert PUBLIC <= keys
+    # The operations without security must be exactly PUBLIC: adding a
+    # protected endpoint to PUBLIC by mistake fails here too.
+    unprotected = {k for k, op in operations() if not op.get("security")}
+    assert unprotected == PUBLIC
 
 
 # ── Which role each academic-structure endpoint needs (issue #33) ──
@@ -173,3 +175,58 @@ def test_structure_endpoint_role(router, endpoint, dependency):
     )
     user_deps = [d for d in route.dependant.dependencies if d.name == "current_user"]
     assert [d.call for d in user_deps] == [dependency]
+
+
+# ── The checks themselves: token validation and allowed roles ──
+
+import asyncio  # noqa: E402
+
+from fastapi import HTTPException  # noqa: E402
+
+from app.core.dependencies import admin_or_teacher, dean_required, teacher_required  # noqa: E402
+from app.core.security import create_token  # noqa: E402
+
+ROLES = ["admin", "rector", "prorektor", "dean", "department_head", "teacher", "student"]
+
+
+def status_of(coro):
+    try:
+        asyncio.run(coro)
+    except HTTPException as exc:
+        return exc.status_code
+    return 200
+
+
+def test_valid_token_gives_user_with_int_id():
+    user = asyncio.run(get_current_user(create_token({"sub": "41", "role": "teacher"})))
+    assert user["id"] == 41 and user["role"] == "teacher"
+
+
+@pytest.mark.parametrize("token", ["", "garbage", "a.b.c"])
+def test_malformed_token_is_401(token):
+    assert status_of(get_current_user(token)) == 401
+
+
+def test_tampered_token_is_401():
+    token = create_token({"sub": "41", "role": "teacher"})
+    head, body, sig = token.split(".")
+    forged = create_token({"sub": "1", "role": "admin"}).split(".")[1]
+    assert status_of(get_current_user(f"{head}.{forged}.{sig}")) == 401
+
+
+@pytest.mark.parametrize(
+    ("check", "allowed"),
+    [
+        (admin_required, {"admin"}),
+        (dean_required, {"dean"}),
+        (teacher_required, {"teacher"}),
+        (admin_or_dean, {"admin", "dean"}),
+        (admin_or_teacher, {"admin", "teacher"}),
+        (admin_dean_or_teacher, {"admin", "dean", "teacher"}),
+    ],
+    ids=lambda v: getattr(v, "__name__", ""),
+)
+def test_role_check_allows_exactly(check, allowed):
+    passed = {role for role in ROLES if status_of(check({"id": 1, "role": role})) == 200}
+    assert passed == allowed
+    assert status_of(check({"id": 1, "role": "student"})) in (200, 403)
