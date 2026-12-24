@@ -1,4 +1,9 @@
-from aiomysql import DictCursor
+from aiomysql import DictCursor, IntegrityError
+
+from app.users.exceptions import RoleAlreadyAssignedError
+
+# MySQL ER_DUP_ENTRY: a UNIQUE key rejected the row.
+DUPLICATE_ENTRY = 1062
 
 
 class UsersRepository:
@@ -81,7 +86,14 @@ class UsersRepository:
     async def assign_role(self, user_id: int, role_id: int):
         sql = "INSERT INTO user_roles(user_id,role_id) VALUES (%s,%s)"
         async with self.conn.cursor() as cursor:
-            await cursor.execute(sql, (user_id, role_id))
+            try:
+                await cursor.execute(sql, (user_id, role_id))
+            except IntegrityError as exc:
+                # uq_user_roles_user_role (migration 003): a concurrent request
+                # assigned the same role between the service check and this insert.
+                if exc.args and exc.args[0] == DUPLICATE_ENTRY:
+                    raise RoleAlreadyAssignedError() from exc
+                raise
 
     async def assign_profile(
         self,
