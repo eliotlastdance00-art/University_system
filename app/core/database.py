@@ -1,4 +1,7 @@
+from typing import Annotated
+
 import aiomysql
+from fastapi import Depends
 
 from app.core.config import settings
 
@@ -43,3 +46,10 @@ async def get_db():
         except Exception:
             await conn.rollback()
             raise
+
+
+# scope="function": FastAPI runs get_db's COMMIT before the response is sent.
+# With the default scope it ran after the response, so a client could read
+# stale data right after a 200, and a failed COMMIT still answered 200
+# (issue #43; fastapi/routing.py request_response, fastapi/params.py Depends).
+DbConnection = Annotated[aiomysql.Connection, Depends(get_db, scope="function")]

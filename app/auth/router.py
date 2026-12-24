@@ -1,10 +1,9 @@
 from typing import Annotated
 
-from aiomysql import Connection
 from fastapi import APIRouter, Depends, Response
 
 from app.auth.service import AuthService
-from app.core.database import get_db
+from app.core.database import DbConnection
 
 # Gerekli funksiýalary we shemalary import edýäris
 from app.core.security import get_otp_token
@@ -13,7 +12,6 @@ from .schemas import LoginRequest, TokenResponse, VerifyOtpRequest
 
 router = APIRouter()
 
-DbConnection = Annotated[Connection, Depends(get_db)]
 OtpToken = Annotated[str, Depends(get_otp_token)]
 
 

@@ -4,7 +4,7 @@ from aiomysql import Connection
 from fastapi import APIRouter, Depends
 
 from app.core.audit_log import AuditLogger
-from app.core.database import get_db
+from app.core.database import DbConnection
 from app.core.dependencies import get_current_user, get_user_id
 from app.notifications.repository import (
     AudienceRepository,
@@ -23,7 +23,6 @@ router = APIRouter()
 
 
 CurrentUser = Annotated[dict, Depends(get_current_user)]
-DbConnection = Annotated[Connection, Depends(get_db)]
 
 
 def _build_service(conn: Connection) -> NotificationService:

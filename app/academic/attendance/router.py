@@ -1,6 +1,5 @@
 from typing import Annotated
 
-from aiomysql import Connection
 from fastapi import APIRouter, Depends
 
 from app.academic.attendance.schemas import (
@@ -11,7 +10,7 @@ from app.academic.attendance.schemas import (
     LessonStudentResponse,
 )
 from app.academic.attendance.service import AttendanceService
-from app.core.database import get_db
+from app.core.database import DbConnection
 from app.core.dependencies import (
     admin_or_student,
     admin_or_teacher,
@@ -27,7 +26,6 @@ AdminOrTeacherUser = Annotated[dict, Depends(admin_or_teacher)]
 AdminUser = Annotated[dict, Depends(admin_required)]
 AdminOrStudent = Annotated[dict, Depends(admin_or_student)]
 CurrentUser = Annotated[dict, Depends(get_current_user)]
-DbConnection = Annotated[Connection, Depends(get_db)]
 
 
 # ─── TEACHER ────────────────────────────────────────────────

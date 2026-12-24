@@ -1,11 +1,10 @@
 from typing import Annotated
 
-from aiomysql import Connection
 from fastapi import APIRouter, Depends
 
 from app.academic.attendance.service import AttendanceService
 from app.academic.timetable.service import TimetableService
-from app.core.database import get_db
+from app.core.database import DbConnection
 from app.core.dependencies import admin_dean_or_teacher, admin_or_dean, admin_required, get_current_user
 
 from .schemas import SectionCreate, UpdateSection
@@ -17,8 +16,6 @@ AdminOrDeanUser = Annotated[dict, Depends(admin_or_dean)]
 AdminUser = Annotated[dict, Depends(admin_required)]
 CurrentUser = Annotated[dict, Depends(get_current_user)]
 StaffUser = Annotated[dict, Depends(admin_dean_or_teacher)]
-
-DbConnection = Annotated[Connection, Depends(get_db)]
 
 
 @router.post("/", response_model=dict)
